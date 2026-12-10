@@ -4,6 +4,9 @@ Phases from `PRD.md` § 3. Tick items as they land.
 
 ## Status
 - 2026-12-09: intent docs (PRD, SPEC, PLAN) written and agreed with the user. No app code yet.
+- Next (user 2026-12-09): reshape these docs into the Ledger pattern (`../tools/app/INTENT_DOCS.md`: CLAUDE.md working
+  rules, requirement IDs + acceptance criteria, DECISIONS.md D-001..003 for the choices above, PRODUCT.md, DESIGN.md)
+  and get the requirement list approved; then P0.1.
 
 ## P0 — live baseline
 - [ ] P0.1 Extract side: UI survey (panels, 9-slice margins, colours, fonts via an AssetStudio Font export) into
