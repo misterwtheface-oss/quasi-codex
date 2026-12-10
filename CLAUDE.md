@@ -2,7 +2,7 @@
 
 A public, phone-first codex for **Quasimorph** built from the local `_quasi_extract` datamine: a mercenary loadout
 planner (final stats and weapon vs enemy by the game's own formulas) as the home screen, plus indexes of every
-build-relevant entity. Static site on GitHub Pages, repo `misterwtheface-oss/quasi-codex` (D-001, not created yet).
+build-relevant entity. Static site on GitHub Pages, repo `misterwtheface-oss/quasi-codex` (D-001), live at https://misterwtheface-oss.github.io/quasi-codex/ (Pages deploys main on push).
 
 ## Read order
 1. `PRD.md` § Status, then the requirement section the session works on (never the whole file).

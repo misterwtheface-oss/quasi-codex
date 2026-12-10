@@ -8,7 +8,7 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
   IDs, DECISIONS.md, PRODUCT.md, DESIGN.md). No app code yet.
 - 2026-12-09: requirement list and D-001..D-005 approved (D-006); worked builds chosen by Claude (D-007); bug hunting
   out of scope (D-008).
-- 2026-12-09 build session: R1-1..R1-5 built and checked (docs/VERIFICATION.md); R1-7 repo + Pages deploy.
+- 2026-12-09 build session: R1-1..R1-5 built and checked (docs/VERIFICATION.md); R1-7 live at https://misterwtheface-oss.github.io/quasi-codex/.
 - Next: **R1-6** game checks with the user (three builds and expected values in docs/VERIFICATION.md § R1-6).
 
 ## Release 1: live baseline
@@ -20,7 +20,7 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
 | **R1-4 Indexes** | IDX-1..8, UI-4 | List + detail card per section, section `<select>`, global search, deep links | IDX shared rule checked per section (counts recorded) | built |
 | **R1-5 Planner** | PLN-1..6 | `calc.js` (SPEC § 4, every formula cites its note) + planner views, saved builds, share link | Worked attack matches by hand; share link round-trips | built |
 | **R1-6 Game checks** | PLN-4 verified | Three worked builds per D-007: Claude writes setup steps and expected values, the user reads the in-game screens; phone screenshots | All three match, recorded in `docs/VERIFICATION.md` | todo |
-| **R1-7 Repo + deploy** | OPS-1, OPS-4 | Create the public repo, Pages deploy on push | A push is live; tracked files are runtime only | todo |
+| **R1-7 Repo + deploy** | OPS-1, OPS-4 | Create the public repo, Pages deploy on push | A push is live; tracked files are runtime only | verified |
 
 ## Release 2: fidelity and breadth (outline; detailed when release 1 is verified)
 | Chunk | Delivers | Blocked by |

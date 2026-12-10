@@ -29,7 +29,7 @@ One section per chunk, newest last. Acceptance criteria from `PRD.md` § 5.
   scroll 1500. Planner: Chest slot -> part picker -> Back -> Chest -> Back -> planner. Picking an aug / implant
   keeps the planner at its scroll (900 before and after).
 - OPS-2/3: sw.js network-first shell + precache list of 2,051 URLs; every script / style in index.html and every
-  asset path in data.js carries `?v=<hash>` (stamp_cache + data build). Offline reload is checked live after deploy.
+  asset path in data.js carries `?v=<hash>` (stamp_cache + data build). `pwa_check.mjs --no-install`: precache 2,051 URLs in 11 s; offline reload, `#/`, `#/weapons` (304 of 304 images), `#/enemies/warden` all render.
 - OPS-5: about view says fan-made, not affiliated with Magnum Scriptum.
 - IDX shared rule, counts (list = rows in `data/app` after DAT-4): weapons 304 (228 ranged + 97 melee + 3 throwing,
   minus the 24 arm augmentations that carry a melee record and list under augmentations), ammo 35 (97 rows minus 61
@@ -58,3 +58,9 @@ augmentation screen. Expected values from the planner:
 | (b) | (a) at rank 1, CQC-specialist and Gear Maintenance at advanced, wearing T-Shirt, Dark Cargo, Sneakers | HP 145, dodge 27.4 % (weight 1.3 kg), blunt 10.8, cold 12, other resists 0 |
 | (c) | (a) with Controller (cyborg chest) and a Cyber Heart implant in it | HP 145, fire 12, poison 12, radiation 12, pierce and lacer 0 |
 Record the screen values here; a mismatch goes to DECISIONS as a finding before any code change.
+
+## R1-7 Repo + deploy (2026-12-09)
+- OPS-1: public repo misterwtheface-oss/quasi-codex, Pages from `main` /; first push built and served 200 at
+  https://misterwtheface-oss.github.io/quasi-codex/ with the stamped `app.js?v=` and data.js (1,577,244 bytes).
+- OPS-4: tracked files are the app runtime, intent docs and `tools/build_data.py`; no `.cs`, raw table, extract note
+  or unreferenced art (every file under `assets/` is in `data/provenance.json`).
