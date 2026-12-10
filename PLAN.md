@@ -6,7 +6,8 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
 ## Status
 - 2026-12-09: intent docs agreed (D-001..D-005), then reshaped into the workspace pattern (CLAUDE.md, requirement
   IDs, DECISIONS.md, PRODUCT.md, DESIGN.md). No app code yet.
-- Waiting: user approval of the requirement list (PRD § 5, all `proposed`).
+- 2026-12-09: requirement list and D-001..D-005 approved (D-006); worked builds chosen by Claude (D-007); bug hunting
+  out of scope (D-008).
 - Next: **R1-1** (UI survey + extra app tables).
 
 ## Release 1: live baseline
@@ -17,14 +18,14 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
 | **R1-3 Skeleton** | UI-1, UI-2, UI-3, OPS-2, OPS-3, OPS-5 | `index.html`, `styles.css` (surveyed frames, font), `app.js` router + overlays + Back, `sw.js`, about view, pre-commit stamp hook | 390 px shot clean; `flow.py` Back check passes; offline reload works | todo |
 | **R1-4 Indexes** | IDX-1..8, UI-4 | List + detail card per section, section `<select>`, global search, deep links | IDX shared rule checked per section (counts recorded) | todo |
 | **R1-5 Planner** | PLN-1..6 | `calc.js` (SPEC § 4, every formula cites its note) + planner views, saved builds, share link | Worked attack matches by hand; share link round-trips | todo |
-| **R1-6 Game checks** | PLN-4 verified | Three worked builds (DQ-1) against the in-game screens; phone screenshots | All three match, recorded in `docs/VERIFICATION.md` | todo |
+| **R1-6 Game checks** | PLN-4 verified | Three worked builds per D-007: Claude writes setup steps and expected values, the user reads the in-game screens; phone screenshots | All three match, recorded in `docs/VERIFICATION.md` | todo |
 | **R1-7 Repo + deploy** | OPS-1, OPS-4 | Create the public repo, Pages deploy on push | A push is live; tracked files are runtime only | todo |
 
 ## Release 2: fidelity and breadth (outline; detailed when release 1 is verified)
 | Chunk | Delivers | Blocked by |
 |---|---|---|
 | R2-1 Planner extras | PLN-7..11 | R1-6, DQ-4 |
-| R2-2 Mechanics appendix | MEC-1, MEC-2 | R1-5, DQ-2 |
+| R2-2 Mechanics appendix | MEC-1, MEC-2 | R1-5 |
 | R2-3 Breadth sections | IDX-9..14 | R1-4 |
 | R2-4 Association edges | MEC-3 | R1-4 |
 | R2-5 Public release | OPS-6 | user call (D-005) |

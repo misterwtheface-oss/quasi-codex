@@ -8,8 +8,10 @@ intent: `PRODUCT.md`, `DESIGN.md`. Working rules: `CLAUDE.md`.
   build-relevant indexes; name Quasimorph Codex): D-001..D-003. No app code yet.
 - 2026-12-09: docs reshaped into the workspace intent-doc pattern (`../tools/app/INTENT_DOCS.md`): principles,
   non-goals, requirement IDs with acceptance criteria, `DECISIONS.md`, `PRODUCT.md`, `DESIGN.md` (frame only until the
-  UI survey). Requirement list v0.1 (§ 5) is **proposed**, waiting for the user's approval.
-- Next: user approves § 5 and D-001..D-005; then PLAN chunk R1-1 (UI survey + extra app tables).
+  UI survey).
+- 2026-12-09: requirement list v0.1 (§ 5) and D-001..D-005 **approved** by the user (D-006). Worked in-game builds
+  chosen by Claude (D-007); hunting game bugs is out of scope, MEC-2 narrowed (D-008).
+- Next: PLAN chunk R1-1 (UI survey + extra app tables).
 
 ## 1. Purpose
 A public, phone-first web codex for **Quasimorph** (Magnum Scriptum, Steam app 2059170) built entirely from the
@@ -54,7 +56,7 @@ mechanics appendix, later breadth sections; all static, offline after first load
 ## 5. Requirements
 Priority: **P1** = first release, **P2** = second release, **P3** = later. Status: `proposed` / `approved` /
 `built` / `verified`. IDs are permanent: never renumber or reuse; retire as `dropped` with a decision.
-All rows are `proposed` until the user approves the list. Note sections cited as "mercenary 2.3" are
+List v0.1 approved by the user 2026-12-09 (D-006): every row is `approved` unless marked otherwise. Note sections cited as "mercenary 2.3" are
 `_quasi_extract/notes/research_mercenary.md` § 2.3 (likewise combat, pacts, economy).
 
 ### DAT — Data build
@@ -107,7 +109,7 @@ each detail card shows the icon and the real numbers; a deep link `#/<section>/<
 | ID | Pri | Requirement | Acceptance criteria |
 |---|---|---|---|
 | MEC-1 | P2 | Appendix: hit roll and over-cap crit, resist curve table, damage pipeline, perk exp and ranks, satiety and weight, wound roll (A-appendix-explainers). | Tables first, prose behind its own toggle; each table cites its note section. |
-| MEC-2 | P2 | Known game quirks: class-limited perks that leak to every weapon, tooltip mismatches, likely game bugs. | Each quirk cites its code site; ones seen in game are marked confirmed (DQ-2). |
+| MEC-2 | P2 | Rules that change a build's numbers but the game does not show: class-limited perks that leak to every weapon, tooltip numbers that differ from the code (D-008). | Each cites its code site; no in-game confirmation needed; no general game-bug list. |
 | MEC-3 | P2 | Association edges (perk / implant / ammo → stat → weapon class) via the synergy-graph skill (A-synergy-graph). | `sg_validate.py` passes; every edge cites code. |
 
 ### UI — Experience
