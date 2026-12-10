@@ -1,7 +1,8 @@
 # Quasimorph Codex — SPEC
 
-How the app is built. Product scope: `PRD.md`. Work order: `PLAN.md`. Game rules: `../_quasi_extract/notes/research_*.md`
-(every formula below cites its note section; the note cites the code).
+How the app is built. What and why: `PRD.md` (requirement IDs below refer to its § 5). Work order: `PLAN.md`. Reasons:
+`DECISIONS.md`. Look: `DESIGN.md`. Game rules: `../_quasi_extract/notes/research_*.md` (every formula below cites its
+note section; the note cites the code). How each chunk was really built: `docs/AS_BUILT.md` (from R1-1).
 
 ## 1. Architecture
 Static vanilla SPA (no framework, no bundler, no npm deps): `index.html`, `styles.css`, `app.js` (router, views,
@@ -12,8 +13,8 @@ Phone first; desktop widens the same layout.
 ## 2. Data pipeline
 1. **Extract side** — `_quasi_extract/tools/build_app_data.py` writes `_quasi_extract/data/app/*.json` (built
    2026-12-09: items 1,374, perks 373, pacts 142, curses 45, classes 14, mercs 18, units 265, body types 76, wound
-   slots 236, wound effects 122, perk parameter views). Game-logic decisions live here, never in the app. To add for
-   P0: firemodes, damage types (resist mapping), global constants (`config_globals`), difficulty presets, the
+   slots 236, wound effects 122, perk parameter views). Game-logic decisions live here, never in the app. To add in
+   R1-1 (DAT-1): firemodes, damage types (resist mapping), global constants (`config_globals`), difficulty presets, the
    tooltip label map for wound-effect keys, the augmentation / implant compatibility fields resolved per row.
 2. **App side** — `quasi-codex/tools/build_data.py [--strict]` reads `../_quasi_extract/data/app/*.json`, ships art
    through the kit `tools/app/assets.py` `Shipper` (lossless WebP, provenance in `data/provenance.json`), writes
@@ -34,7 +35,7 @@ Phone first; desktop widens the same layout.
 | `woundSlots`, `woundEffects` | 236, 122 | slot type, nature, implicit bonus / penalty effects, sockets min/default/max, weight; effect key → label, format |
 | `mechanics` | constants | MinHitChance 0.05, CapAccuracy 0.95, OvercapCritModifier 0.5, resist curve 1.75 / 0.035, RunAccuracyDebuff 0.25, weight → dodge 2, difficulty presets (ExpMult, EnemyDodgeMult, PlayerDodgeBonus, backpack size), perk exp curve, rank table |
 
-## 4. Planner math (all from code; cite the note section in `calc.js` comments)
+## 4. Planner math (PLN-*; all from code; cite the note section in `calc.js` comments)
 - **Perk sums**: Passive, Talent, Rank always; Trigger only while active (P1 toggle); Ultimate excluded; weapon-class
   limit only where the game passes a class (mercenary 3.3). Rank perk params are absolute per rank (mercenary 3.6).
 - **Max HP** = BaseHealth + Σ aug `max_health` + Σ IMaxHealth (mercenary 2.1).
@@ -60,7 +61,7 @@ Phone first; desktop widens the same layout.
 
 ## 5. Assets
 Icons from `_quasi_extract/assets/images/Sprite/` via `data/descriptors.json` (each row already carries
-`{path, source}`); merc portraits and class icons likewise. UI survey still to do (PLAN P0.1): the game's panel and
+`{path, source}`); merc portraits and class icons likewise. UI survey still to do (PLAN R1-1, result in `DESIGN.md`): the game's panel and
 button sprites (9-slice margins), colour constants, and fonts (`LocalizationFontKeeper` lists them; font files need
 an AssetStudio Font export). Pixel art ships unscaled or at whole-pixel scale (G-no-ai-scaler). Only art the data
 references ships; every file has provenance.
@@ -75,4 +76,4 @@ FEATURES flags for unfinished views (A-feature-toggle); verb labels on actions (
 
 ## 7. Offline
 `sw.js` (cst-companion scheme): network-first HTML, SHELL cache per BUILD, ASSETS cache from `precache-list.json`
-(data, UI, fonts, icons). Manifest and installability wait for public release.
+(data, UI, fonts, icons). Manifest and installability wait for public release (D-005, OPS-6).
