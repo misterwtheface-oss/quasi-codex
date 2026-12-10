@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quasimorph Codex</title>
+<meta name="description" content="Mercenary loadout planner and reference for Quasimorph: final stats, hit chance and damage against any enemy by the game's own formulas.">
+<meta name="theme-color" content="#0f1010">
+<link rel="stylesheet" href="styles.css?v=cd2f3b1b">
+</head>
+<body>
+<header id="top">
+  <a href="#/" class="brand">Quasimorph <span>Codex</span></a>
+  <label class="nav"><span class="sr">Section</span><select id="nav" aria-label="Section"></select></label>
+  <label class="search"><span class="sr">Search</span><input id="q" type="search" placeholder="Search everything" autocomplete="off" enterkeyhint="search"></label>
+</header>
+<main id="main"></main>
+<div id="overlay-root" class="hidden" aria-hidden="true"></div>
+<script src="data/data.js?v=0902edeb"></script>
+<script src="calc.js?v=ec72738a"></script>
+<script src="app.js?v=2e20c4b3"></script>
+<script>
+// offline + self-updating (sw.js, OPS-2); https only, so local http previews never cache
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  navigator.serviceWorker.ready.then((reg) => {
+    (reg.active || navigator.serviceWorker.controller)?.postMessage({ type: "precache" });
+  });
+}
+</script>
+<!-- Cloudflare Web Analytics: inert until public release (rule A-analytics, D-005 / OPS-6).
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b5abb0125b524ee8a96efbe9899114a4"}'></script>
+-->
+</body>
+</html>

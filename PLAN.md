@@ -8,16 +8,17 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
   IDs, DECISIONS.md, PRODUCT.md, DESIGN.md). No app code yet.
 - 2026-12-09: requirement list and D-001..D-005 approved (D-006); worked builds chosen by Claude (D-007); bug hunting
   out of scope (D-008).
-- Next: **R1-1** (UI survey + extra app tables).
+- 2026-12-09 build session: R1-1..R1-5 built and checked (docs/VERIFICATION.md); R1-7 repo + Pages deploy.
+- Next: **R1-6** game checks with the user (three builds and expected values in docs/VERIFICATION.md § R1-6).
 
 ## Release 1: live baseline
 | Chunk | Delivers | Work | Done when | Status |
 |---|---|---|---|---|
-| **R1-1 Survey + tables** | DAT-1, (UI-1 groundwork) | UI survey into `_quasi_extract/notes/research_ui.md`: panel / button sprites with 9-slice margins, colour constants, fonts via an AssetStudio Font export; fill `DESIGN.md`. Add fire modes, damage types, globals, difficulty presets, wound-effect labels, aug / implant compatibility to `build_app_data.py`. Decode DQ-5. | Tables written with 0 failures and code citations; `DESIGN.md` has no "to fill" left; DQ-3 and DQ-5 answered | todo |
-| **R1-2 App data build** | DAT-2, DAT-3, DAT-4 | `tools/build_data.py --strict`: kit `Shipper` art, provenance, `data.js`, precache list, stamp | `--strict` green; planted errors fail it; boss / test rows absent | todo |
-| **R1-3 Skeleton** | UI-1, UI-2, UI-3, OPS-2, OPS-3, OPS-5 | `index.html`, `styles.css` (surveyed frames, font), `app.js` router + overlays + Back, `sw.js`, about view, pre-commit stamp hook | 390 px shot clean; `flow.py` Back check passes; offline reload works | todo |
-| **R1-4 Indexes** | IDX-1..8, UI-4 | List + detail card per section, section `<select>`, global search, deep links | IDX shared rule checked per section (counts recorded) | todo |
-| **R1-5 Planner** | PLN-1..6 | `calc.js` (SPEC § 4, every formula cites its note) + planner views, saved builds, share link | Worked attack matches by hand; share link round-trips | todo |
+| **R1-1 Survey + tables** | DAT-1, (UI-1 groundwork) | UI survey into `_quasi_extract/notes/research_ui.md`: panel / button sprites with 9-slice margins, colour constants, fonts via an AssetStudio Font export; fill `DESIGN.md`. Add fire modes, damage types, globals, difficulty presets, wound-effect labels, aug / implant compatibility to `build_app_data.py`. Decode DQ-5. | Tables written with 0 failures and code citations; `DESIGN.md` has no "to fill" left; DQ-3 and DQ-5 answered | verified |
+| **R1-2 App data build** | DAT-2, DAT-3, DAT-4 | `tools/build_data.py --strict`: kit `Shipper` art, provenance, `data.js`, precache list, stamp | `--strict` green; planted errors fail it; boss / test rows absent | verified |
+| **R1-3 Skeleton** | UI-1, UI-2, UI-3, OPS-2, OPS-3, OPS-5 | `index.html`, `styles.css` (surveyed frames, font), `app.js` router + overlays + Back, `sw.js`, about view, pre-commit stamp hook | 390 px shot clean; `flow.py` Back check passes; offline reload works | built |
+| **R1-4 Indexes** | IDX-1..8, UI-4 | List + detail card per section, section `<select>`, global search, deep links | IDX shared rule checked per section (counts recorded) | built |
+| **R1-5 Planner** | PLN-1..6 | `calc.js` (SPEC § 4, every formula cites its note) + planner views, saved builds, share link | Worked attack matches by hand; share link round-trips | built |
 | **R1-6 Game checks** | PLN-4 verified | Three worked builds per D-007: Claude writes setup steps and expected values, the user reads the in-game screens; phone screenshots | All three match, recorded in `docs/VERIFICATION.md` | todo |
 | **R1-7 Repo + deploy** | OPS-1, OPS-4 | Create the public repo, Pages deploy on push | A push is live; tracked files are runtime only | todo |
 

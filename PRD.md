@@ -11,7 +11,9 @@ intent: `PRODUCT.md`, `DESIGN.md`. Working rules: `CLAUDE.md`.
   UI survey).
 - 2026-12-09: requirement list v0.1 (§ 5) and D-001..D-005 **approved** by the user (D-006). Worked in-game builds
   chosen by Claude (D-007); hunting game bugs is out of scope, MEC-2 narrowed (D-008).
-- Next: PLAN chunk R1-1 (UI survey + extra app tables).
+- 2026-12-09: release-1 app built (PLAN R1-1..R1-5): planner, 17 indexes, search, game look, offline; checks in
+  `docs/VERIFICATION.md`. DQ-3 and DQ-5 answered (D-011); D-009, D-010 added.
+- Next: R1-6 in-game checks with the user (PLN-4 verified).
 
 ## 1. Purpose
 A public, phone-first web codex for **Quasimorph** (Magnum Scriptum, Steam app 2059170) built entirely from the
