@@ -185,8 +185,8 @@
     const y = scrollY;
     if (!view) renderPlanner();
     else if (view === "about") renderAbout();
-    else if (view === "mercs") renderMercs();
     else renderList(view);
+    if (view === "mercs") renderMercCompare();
     if (view === "classes") renderClassGrid();
     if (keep) scrollTo(0, y);
   }
@@ -221,28 +221,49 @@
   }
 
   /* ---------------------------------------------------------------- compare views (IDX-16 mercs, IDX-17 class niche) */
-  const MERC_STATS = {
-    combat: [["Ranged", (m) => m.RangeAccuracy, (m) => pct(m.RangeAccuracy, 0)], ["Melee", (m) => m.MeleeAccuracy, (m) => pct(m.MeleeAccuracy, 0)],
-      ["Dodge", (m) => m.Dodge, (m) => pct(m.Dodge, 0)], ["Hands", (m) => (m.MeleeDamage.min + m.MeleeDamage.max) / 2, (m) => `${m.MeleeDamage.min}–${m.MeleeDamage.max}<div class="muted">${pct(m.MeleeDamage.critChance, 0)} crit</div>`],
-      ["Wounds dealt", (m) => m.AttackWoundChanceMult, (m) => "×" + num(m.AttackWoundChanceMult)]],
-    survival: [["HP", (m) => m.Health, (m) => m.Health], ["Pain limit", (m) => m.PainThresholdLimit, (m) => m.PainThresholdLimit],
-      ["Pain regen", (m) => m.PainThresholdRegen, (m) => m.PainThresholdRegen], ["Wounds taken", (m) => m.ReceiveWoundChanceMult, (m) => "×" + num(m.ReceiveWoundChanceMult)],
-      ["Amputation", (m) => m.ReceiveAmputationChance, (m) => pct(m.ReceiveAmputationChance, 0)], ["Satiety", (m) => m.StarvationLimit, (m) => m.StarvationLimit],
-      ["Vision", (m) => m.Los, (m) => m.Los]],
-  };
-  function renderMercs() {
-    const st = listState.mercs || (listState.mercs = { set: "combat", key: 0, dir: 1 });
-    main.innerHTML = `<div class="filters"><label class="row">Stats <select id="ms">${[["combat", "Combat"], ["survival", "Survival"]].map(([k, n]) => `<option value="${k}"${k === st.set ? " selected" : ""}>${n}</option>`).join("")}</select></label></div><div id="mt"></div>`;
+  const MERC_FIELDS = [
+    { set: "survival", n: "HP", card: "Health", tag: "common_health", f: (m) => m.Health },
+    { set: "combat", n: "Ranged", card: "Ranged accuracy", tag: "common_accuracy", f: (m) => m.RangeAccuracy, show: (m) => pct(m.RangeAccuracy, 0) },
+    { set: "combat", n: "Melee", card: "Melee accuracy", tag: "common_accuracy_melee", f: (m) => m.MeleeAccuracy, show: (m) => pct(m.MeleeAccuracy, 0) },
+    { set: "combat", n: "Dodge", tag: "common_dodge", f: (m) => m.Dodge, show: (m) => pct(m.Dodge, 0) },
+    { set: "combat", n: "Hands", card: "Hands damage", tag: "common_fist", f: (m) => (m.MeleeDamage.min + m.MeleeDamage.max) / 2,
+      show: (m) => `${m.MeleeDamage.min}–${m.MeleeDamage.max}<div class="muted">${pct(m.MeleeDamage.critChance, 0)} crit</div>`,
+      cardShow: (m) => `${m.MeleeDamage.min}–${m.MeleeDamage.max} ${esc(dmgName(m.MeleeDamage.type))}` },
+    { n: "Hands crit", tag: "common_critchance", f: (m) => m.MeleeDamage.critChance, show: (m) => `${pct(m.MeleeDamage.critChance)} · ×${num(m.MeleeDamage.crit)}` },
+    { set: "combat", n: "Wounds dealt", card: "Wound chance dealt", tag: "effect_wound_chance", f: (m) => m.AttackWoundChanceMult, show: (m) => "×" + num(m.AttackWoundChanceMult) },
+    { set: "survival", n: "Wounds taken", card: "Wound chance received", tag: "effect_wound_chance", f: (m) => m.ReceiveWoundChanceMult, show: (m) => "×" + num(m.ReceiveWoundChanceMult) },
+    { set: "survival", n: "Amputation", card: "Amputation chance", tag: "effect_wound_chance", f: (m) => m.ReceiveAmputationChance, show: (m) => pct(m.ReceiveAmputationChance, 0) },
+    { set: "survival", n: "Pain limit", tag: "common_pain", f: (m) => m.PainThresholdLimit },
+    { set: "survival", n: "Pain regen", tag: "common_pain", f: (m) => m.PainThresholdRegen },
+    { set: "survival", n: "Satiety", tag: "common_food", f: (m) => m.StarvationLimit },
+    { set: "survival", n: "Vision", tag: "common_vision", f: (m) => m.Los },
+  ].map((x) => Object.assign({ show: x.f, card: x.n, cardShow: x.show || x.f }, x, { max: Math.max(...QM.mercs.map(x.f)), varies: new Set(QM.mercs.map(x.f)).size > 1 }));
+  // Merc card: each stat with its bar against the strongest of the 17 (A-magnitude-bars); a stat every merc shares gets no bar.
+  const mercStats = (m) => `<table class="stats">${MERC_FIELDS.map((x) => `<tr><td class="i">${ti(x.tag)}</td><td>${esc(x.card)}${x.varies ? bar(x.f(m), x.max) : ""}</td><td class="v">${x.cardShow(m)}</td></tr>`).join("")}</table>`;
+  // Folded compare block above a list; open state kept per section, closed by default.
+  function foldBox(key, label) {
+    const st = listState[key] || (listState[key] = {});
+    const box = document.createElement("details");
+    box.className = "fold";
+    box.open = !!st.open;
+    box.innerHTML = `<summary>${esc(label)}</summary><div></div>`;
+    box.addEventListener("toggle", () => { st.open = box.open; });
+    main.prepend(box);
+    return [box.lastChild, st];
+  }
+  function renderMercCompare() {
+    const [el, st] = foldBox("mercCompare", "Compare mercenaries");
+    if (!st.set) Object.assign(st, { set: "combat", key: 0, dir: 1 });
     const draw = () => {
-      const cols = MERC_STATS[st.set].filter(([, f]) => new Set(QM.mercs.map(f)).size > 1);   // a stat every merc shares compares nothing
-      const sortF = (cols[st.key] || cols[0])[1];
+      const cols = MERC_FIELDS.filter((x) => x.set === st.set && x.varies);   // a stat every merc shares compares nothing
+      const sortF = (cols[st.key] || cols[0]).f;
       const rows = [...QM.mercs].sort((a, b) => st.dir * (sortF(b) - sortF(a)) || a.name.localeCompare(b.name));
-      const max = cols.map(([, f]) => Math.max(...QM.mercs.map(f)));
-      $("#mt").innerHTML = `<table class="vs cmp"><thead><tr><th>Mercenary</th>${cols.map(([n], i) => `<th><button class="th" data-sort="${i}">${esc(n)}${i === st.key ? (st.dir > 0 ? " ▾" : " ▴") : ""}</button></th>`).join("")}</tr></thead><tbody>` +
-        rows.map((m) => `<tr data-open="merc:${esc(m.id)}"><td><b>${esc(m.name)}</b><div class="muted">${esc((IDX.perks[m.TalentPerkId] || {}).n || "")}</div></td>${cols.map(([, f, show], i) => `<td>${show(m)}${bar(f(m), max[i])}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+      el.innerHTML = `<div class="filters"><label class="row">Stats <select data-set>${[["combat", "Combat"], ["survival", "Survival"]].map(([k, n]) => `<option value="${k}"${k === st.set ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>` +
+        `<table class="vs cmp"><thead><tr><th>Mercenary</th>${cols.map((x, i) => `<th><button class="th" data-sort="${i}">${esc(x.n)}${i === st.key ? (st.dir > 0 ? " ▾" : " ▴") : ""}</button></th>`).join("")}</tr></thead><tbody>` +
+        rows.map((m) => `<tr data-open="merc:${esc(m.id)}"><td><b>${esc(m.name)}</b><div class="muted">${esc((IDX.perks[m.TalentPerkId] || {}).n || "")}</div></td>${cols.map((x) => `<td>${x.show(m)}${bar(x.f(m), x.max)}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+      $("[data-set]", el).addEventListener("change", (e) => { st.set = e.target.value; st.key = 0; st.dir = 1; draw(); });
     };
-    $("#ms").addEventListener("change", (e) => { st.set = e.target.value; st.key = 0; st.dir = 1; draw(); });
-    $("#mt").addEventListener("click", (e) => {
+    el.addEventListener("click", (e) => {
       const b = e.target.closest("[data-sort]");
       if (!b) return;
       const i = +b.dataset.sort;
@@ -265,9 +286,8 @@
       NICHE.filter(([k]) => c.ni.groups[k]).map(([k, n]) => `<tr><td style="width:84px">${n}${bar(c.ni.groups[k].length, nicheMax("groups", k))}</td><td>${c.ni.groups[k].map((p) => link("perk", p, IDX.perks[p].n)).join(", ")}</td></tr>`).join("") + `</table>`;
   }
   function renderClassGrid() {
-    const st = listState.classGrid || (listState.classGrid = { by: "weapons" });
-    const box = document.createElement("div");
-    main.prepend(box);
+    const [box, st] = foldBox("classGrid", "Compare classes");
+    if (!st.by) st.by = "weapons";
     const draw = () => {
       const used = new Set(QM.classes.flatMap((c) => Object.keys(c.ni[st.by])));
       const cols = st.by === "weapons" ? [...used].sort(byWeapon).map((w) => [w, wName(w)]) : NICHE.filter(([k]) => used.has(k));
@@ -426,12 +446,8 @@
     },
     merc(l) {
       const m = IDX.mercs[l.id];
-      return `<div class="card"><div class="head"><div class="t">${esc(m.name)}</div></div>` + kv([["Health", m.Health, "common_health"], ["Dodge", pct(m.Dodge), "common_dodge"],
-        ["Ranged accuracy", pct(m.RangeAccuracy), "common_accuracy"], ["Melee accuracy", pct(m.MeleeAccuracy), "common_accuracy_melee"],
-        ["Hands damage", `${m.MeleeDamage.min}–${m.MeleeDamage.max} ${esc(dmgName(m.MeleeDamage.type))}`, "common_fist"], ["Hands crit", `${pct(m.MeleeDamage.critChance)} · ×${num(m.MeleeDamage.crit)}`, "common_critchance"],
-        ["Vision", m.Los, "common_vision"], ["Satiety", m.StarvationLimit, "common_food"], ["Pain limit", m.PainThresholdLimit, "common_pain"], ["Pain regen", m.PainThresholdRegen, "common_pain"],
-        ["Wound chance received", "×" + num(m.ReceiveWoundChanceMult), "effect_wound_chance"], ["Wound chance dealt", "×" + num(m.AttackWoundChanceMult), "effect_wound_chance"],
-        ["Talent", link("perk", m.TalentPerkId, (IDX.perks[m.TalentPerkId] || {}).n || m.TalentPerkId), "common_star"]]) +
+      return `<div class="card"><div class="head"><div class="t">${esc(m.name)}</div></div>` + mercStats(m) +
+        kv([["Talent", link("perk", m.TalentPerkId, (IDX.perks[m.TalentPerkId] || {}).n || m.TalentPerkId), "common_star"]]) +
         `<h3>Resists</h3>${resistRows(m.ResistSheet)}${useBtn("merc", "Use in planner")}</div>`;
     },
     pact(l) {

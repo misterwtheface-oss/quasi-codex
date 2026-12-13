@@ -165,3 +165,9 @@ main { padding: 8px; max-width: 1180px; margin: 0 auto; }
 .niche td:first-child { text-align: left; color: inherit; font-size: 13px; }
 .niche th.rot { vertical-align: bottom; text-align: center; padding: 2px 0; }
 .niche th.rot span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.fold { margin-bottom: 10px; }
+.fold > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--q-green); }
+.fold > summary::before { content: "▸"; width: 1.2em; }
+.fold[open] > summary::before { content: "▾"; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold[open] > summary { margin-bottom: 4px; }

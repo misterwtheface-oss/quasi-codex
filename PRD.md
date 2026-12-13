@@ -13,7 +13,7 @@ intent: `PRODUCT.md`, `DESIGN.md`. Working rules: `CLAUDE.md`.
   chosen by Claude (D-007); hunting game bugs is out of scope, MEC-2 narrowed (D-008).
 - 2026-12-09: release-1 app built (PLAN R1-1..R1-5): planner, 17 indexes, search, game look, offline; checks in
   `docs/VERIFICATION.md`. DQ-3 and DQ-5 answered (D-011); D-009, D-010 added.
-- 2026-12-12: compare views built at the user's request (D-012): all-mercs table (IDX-16), class niche strip and grid (IDX-17).
+- 2026-12-12: compare views built at the user's request (D-012): all-mercs table (IDX-16), class niche strip and grid (IDX-17). Then (D-013) merc card stat bars, compare tables folded by default.
 - Next: R1-6 in-game checks with the user (PLN-4 verified).
 
 ## 1. Purpose
@@ -106,7 +106,7 @@ each detail card shows the icon and the real numbers; a deep link `#/<section>/<
 | IDX-12 | P2 | Stations. | Shared rule. |
 | IDX-13 | P2 | Magnum departments and projects. | Shared rule. |
 | IDX-14 | P2 | Random events. | Shared rule. |
-| IDX-16 | P1 | Compare all mercs on one table (D-012). | Mercenaries section: 17 rows, Combat / Survival stat sets, tap a column to sort (again to reverse), magnitude bar per column, a stat equal for every merc is left out, tap a merc opens its card; no sideways scroll at 390 px. | built |
+| IDX-16 | P1 | Compare mercs: stat bars on each merc card, all-mercs table on demand (D-012, D-013). | Merc card: every stat that differs between mercs has a bar = share of the largest of the 17; Mercenaries section keeps its list with a folded "Compare mercenaries" table above it (closed by default): Combat / Survival sets, tap a column to sort (again to reverse), bar per column, stats equal for every merc left out, tap a merc opens its card; no sideways scroll at 390 px. | built |
 | IDX-17 | P1 | Class niche: weapon types and stat groups of each class's perks (D-012). | Class card shows the weapon types its perks are tied to and its perks counted per stat group (bar = share of the largest count among the 14); Classes section has a classes x weapon type / perk focus grid; every group tag cites its code read site in `perk_param_groups.json`, and `build_app_data.py` fails on an untagged or unread class perk parameter. | built |
 | IDX-15 | P3 | Room and station maps from the decoded RoomBinaries. | A station's map draws from its decoded rooms with no missing tile. |
 
