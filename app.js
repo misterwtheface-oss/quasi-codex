@@ -16,6 +16,7 @@
   const sgn = (v, f = num) => (v > 0 ? "+" : "") + f(v);
   const img = (src, cls = "ico", alt = "") => (src ? `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : `<span class="${cls}"></span>`);
   const ti = (tag) => img(QM.ticons[tag], "ti");
+  const bar = (v, max) => `<div class="bar"><i style="width:${(max > 0 ? 100 * Math.max(0, v) / max : 0).toFixed(1)}%"></i></div>`;
   const nm = (o) => (o && (o.n || o.name)) || (o && (o.id || o.Id)) || "—";
   const GRADES = ["Basic", "Advanced", "Master", "Legend"];
   const RES = C.RESISTS;
@@ -184,7 +185,9 @@
     const y = scrollY;
     if (!view) renderPlanner();
     else if (view === "about") renderAbout();
+    else if (view === "mercs") renderMercs();
     else renderList(view);
+    if (view === "classes") renderClassGrid();
     if (keep) scrollTo(0, y);
   }
   document.addEventListener("click", (e) => {
@@ -214,6 +217,68 @@
     };
     $("#lf").addEventListener("input", (e) => { st.q = e.target.value; draw(); });
     if (types) $("#lt").addEventListener("change", (e) => { st.type = e.target.value; draw(); });
+    draw();
+  }
+
+  /* ---------------------------------------------------------------- compare views (IDX-16 mercs, IDX-17 class niche) */
+  const MERC_STATS = {
+    combat: [["Ranged", (m) => m.RangeAccuracy, (m) => pct(m.RangeAccuracy, 0)], ["Melee", (m) => m.MeleeAccuracy, (m) => pct(m.MeleeAccuracy, 0)],
+      ["Dodge", (m) => m.Dodge, (m) => pct(m.Dodge, 0)], ["Hands", (m) => (m.MeleeDamage.min + m.MeleeDamage.max) / 2, (m) => `${m.MeleeDamage.min}–${m.MeleeDamage.max}<div class="muted">${pct(m.MeleeDamage.critChance, 0)} crit</div>`],
+      ["Wounds dealt", (m) => m.AttackWoundChanceMult, (m) => "×" + num(m.AttackWoundChanceMult)]],
+    survival: [["HP", (m) => m.Health, (m) => m.Health], ["Pain limit", (m) => m.PainThresholdLimit, (m) => m.PainThresholdLimit],
+      ["Pain regen", (m) => m.PainThresholdRegen, (m) => m.PainThresholdRegen], ["Wounds taken", (m) => m.ReceiveWoundChanceMult, (m) => "×" + num(m.ReceiveWoundChanceMult)],
+      ["Amputation", (m) => m.ReceiveAmputationChance, (m) => pct(m.ReceiveAmputationChance, 0)], ["Satiety", (m) => m.StarvationLimit, (m) => m.StarvationLimit],
+      ["Vision", (m) => m.Los, (m) => m.Los]],
+  };
+  function renderMercs() {
+    const st = listState.mercs || (listState.mercs = { set: "combat", key: 0, dir: 1 });
+    main.innerHTML = `<div class="filters"><label class="row">Stats <select id="ms">${[["combat", "Combat"], ["survival", "Survival"]].map(([k, n]) => `<option value="${k}"${k === st.set ? " selected" : ""}>${n}</option>`).join("")}</select></label></div><div id="mt"></div>`;
+    const draw = () => {
+      const cols = MERC_STATS[st.set].filter(([, f]) => new Set(QM.mercs.map(f)).size > 1);   // a stat every merc shares compares nothing
+      const sortF = (cols[st.key] || cols[0])[1];
+      const rows = [...QM.mercs].sort((a, b) => st.dir * (sortF(b) - sortF(a)) || a.name.localeCompare(b.name));
+      const max = cols.map(([, f]) => Math.max(...QM.mercs.map(f)));
+      $("#mt").innerHTML = `<table class="vs cmp"><thead><tr><th>Mercenary</th>${cols.map(([n], i) => `<th><button class="th" data-sort="${i}">${esc(n)}${i === st.key ? (st.dir > 0 ? " ▾" : " ▴") : ""}</button></th>`).join("")}</tr></thead><tbody>` +
+        rows.map((m) => `<tr data-open="merc:${esc(m.id)}"><td><b>${esc(m.name)}</b><div class="muted">${esc((IDX.perks[m.TalentPerkId] || {}).n || "")}</div></td>${cols.map(([, f, show], i) => `<td>${show(m)}${bar(f(m), max[i])}</td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+    };
+    $("#ms").addEventListener("change", (e) => { st.set = e.target.value; st.key = 0; st.dir = 1; draw(); });
+    $("#mt").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sort]");
+      if (!b) return;
+      const i = +b.dataset.sort;
+      st.dir = i === st.key ? -st.dir : 1;
+      st.key = i;
+      draw();
+    });
+    draw();
+  }
+  const NICHE = [["offence", "Offence"], ["defence", "Defence"], ["recovery", "Recovery"], ["tempo", "Tempo"], ["control", "Control"],
+    ["stealth", "Stealth"], ["support", "Allies"], ["supplies", "Supplies"]];
+  const WEAPON_ORDER = ["Pistol", "Smg", "Shotgun", "AssaultRifle", "MarksmanRifle", "Machinegun", "Minigun", "GrenadeLauncher", "RocketLauncher",
+    "Knife", "Blade", "Axe", "Club", "Fist"];
+  const wName = (w) => (L["weapon.class."] || {})[w] || wSub(w);
+  const byWeapon = (a, b) => WEAPON_ORDER.indexOf(a) - WEAPON_ORDER.indexOf(b);
+  const nicheMax = (part, k) => Math.max(...QM.classes.map((c) => (c.ni[part][k] || []).length));
+  function nicheStrip(c) {
+    const ws = Object.keys(c.ni.weapons).sort(byWeapon);
+    return `<h3>Niche</h3><p>${ws.length ? `Perks tied to ${esc(ws.map(wName).join(", "))}` : "No perk tied to a weapon type"}</p><table class="stats">` +
+      NICHE.filter(([k]) => c.ni.groups[k]).map(([k, n]) => `<tr><td style="width:84px">${n}${bar(c.ni.groups[k].length, nicheMax("groups", k))}</td><td>${c.ni.groups[k].map((p) => link("perk", p, IDX.perks[p].n)).join(", ")}</td></tr>`).join("") + `</table>`;
+  }
+  function renderClassGrid() {
+    const st = listState.classGrid || (listState.classGrid = { by: "weapons" });
+    const box = document.createElement("div");
+    main.prepend(box);
+    const draw = () => {
+      const used = new Set(QM.classes.flatMap((c) => Object.keys(c.ni[st.by])));
+      const cols = st.by === "weapons" ? [...used].sort(byWeapon).map((w) => [w, wName(w)]) : NICHE.filter(([k]) => used.has(k));
+      box.innerHTML = `<div class="filters"><label class="row">Compare by <select data-by>${[["weapons", "Weapon type"], ["groups", "Perk focus"]].map(([k, n]) => `<option value="${k}"${k === st.by ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>
+        <table class="vs niche"><thead><tr><th></th>${cols.map(([, n]) => `<th class="rot"><span>${esc(n)}</span></th>`).join("")}</tr></thead><tbody>` +
+        [...QM.classes].sort((a, b) => a.n.localeCompare(b.n)).map((c) => `<tr data-open="class:${esc(c.id)}"><td>${img(c.sic, "ti")} ${esc(c.n)}</td>${cols.map(([k]) => {
+          const n = (c.ni[st.by][k] || []).length;
+          return `<td>${n ? (st.by === "weapons" ? "●".repeat(n) : n + bar(n, nicheMax(st.by, k))) : ""}</td>`;
+        }).join("")}</tr>`).join("") + `</tbody></table><p class="note">Count of the class's 6 perks.</p>`;
+      $("[data-by]", box).addEventListener("change", (e) => { st.by = e.target.value; draw(); });
+    };
     draw();
   }
 
@@ -258,7 +323,7 @@
   const traitList = (ts) => (ts || []).map((t) => QM.traits[t]).filter(Boolean).map((t) => `<div class="row">${ti(t.ic)}<span><b class="${t.neg ? "neg" : ""}">${esc(t.n || "")}</b> <span class="muted">${esc(t.d || "")}</span></span></div>`).join("");
   function resistRows(sheet) {
     const max = Math.max(1, ...RES.map((t) => sheet[t] || 0));
-    return `<table class="stats">${RES.map((t) => `<tr><td class="i">${ti("damage_" + t + "_resist")}</td><td>${esc(dmgName(t))}<div class="bar"><i style="width:${(100 * (sheet[t] || 0) / max).toFixed(1)}%"></i></div></td><td class="v">${num(sheet[t] || 0, 1)} <span class="muted">(−${pct(C.reduction(sheet[t] || 0), 0)})</span></td></tr>`).join("")}</table>`;
+    return `<table class="stats">${RES.map((t) => `<tr><td class="i">${ti("damage_" + t + "_resist")}</td><td>${esc(dmgName(t))}${bar(sheet[t] || 0, max)}</td><td class="v">${num(sheet[t] || 0, 1)} <span class="muted">(−${pct(C.reduction(sheet[t] || 0), 0)})</span></td></tr>`).join("")}</table>`;
   }
   const useBtn = (act, label) => `<div class="actions" style="margin-top:10px"><button class="btn" data-use="${act}">${label}</button></div>`;
   const GEAR_SLOT = { helmets: "helmet", armors: "armor", leggings: "leggings", boots: "boots", backpacks: "backpack", vests: "vest" };
@@ -357,7 +422,7 @@
     },
     class(l) {
       const c = IDX.classes[l.id];
-      return `<div class="card"><div class="head">${img(c.ic, "emb")}<div class="t">${esc(c.n)}</div></div><h3>Perks</h3>${c.pk.map((p) => `<div class="row">${img(IDX.perks[p].ic, "ti")}${link("perk", p, IDX.perks[p].n)}</div>`).join("")}${useBtn("class", "Use in planner")}</div>`;
+      return `<div class="card"><div class="head">${img(c.ic, "emb")}<div class="t">${esc(c.n)}</div></div>${nicheStrip(c)}<h3>Perks</h3>${c.pk.map((p) => `<div class="row">${img(IDX.perks[p].ic, "ti")}${link("perk", p, IDX.perks[p].n)}</div>`).join("")}${useBtn("class", "Use in planner")}</div>`;
     },
     merc(l) {
       const m = IDX.mercs[l.id];
@@ -568,7 +633,7 @@
           h += `<tr><td>${esc(r.fmName || r.fm)}<div class="muted">${r.casts}×${r.pellets > 1 ? r.pellets + " " : ""}${esc(dmgName(r.dmgType))}${a.melee ? "" : ` · range ${r.range}`}</div></td>
             <td>${pct(r.hit, 0)}${r.laser ? '<div class="muted">laser</div>' : ""}</td><td>${pct(r.crit, 0)}</td>
             <td>${r.hitDmg[0]}–${r.hitDmg[1]}</td><td>${r.critHitDmg[0]}–${r.critHitDmg[1]}</td>
-            <td>${num(r.expected, 1)}<div class="bar"><i style="width:${(100 * r.expected / maxE).toFixed(1)}%"></i></div></td></tr>`;
+            <td>${num(r.expected, 1)}${bar(r.expected, maxE)}</td></tr>`;
         }
       }
       h += `</tbody></table></div><p class="note">Per hit = damage of one projectile after falloff and the target's resist (armour piercing applied). Per pull = shots × projectiles × hit chance × average damage with crits. Accuracy over 95% turns into crit chance at half rate.</p>`;

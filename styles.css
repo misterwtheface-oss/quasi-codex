@@ -156,3 +156,12 @@ main { padding: 8px; max-width: 1180px; margin: 0 auto; }
 }
 .slot.cur { border-image-source: var(--ui-slothHovered); }
 .slot .sub { display: block; font-size: 13px; color: var(--q-muted); }
+
+/* ---- compare views (IDX-16, IDX-17) */
+.cmp td { vertical-align: middle; min-width: 44px; }
+.cmp tbody tr, .niche tbody tr { cursor: pointer; height: 46px; }
+.cmp .th { background: none; border: 0; color: inherit; font: inherit; min-height: 44px; padding: 0 2px; cursor: pointer; text-align: right; }
+.niche td { text-align: center; color: var(--q-green); font-size: 12px; padding: 4px 2px; }
+.niche td:first-child { text-align: left; color: inherit; font-size: 13px; }
+.niche th.rot { vertical-align: bottom; text-align: center; padding: 2px 0; }
+.niche th.rot span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }

@@ -101,7 +101,7 @@ for p in load('perks'):
                   'pa': p['parameters'], 'ln': p['lines'], 'ac': p.get('activationCost'), 'du': p.get('duration'),
                   'cd': p.get('cooldown'), 'ic': icon(p['icon'], 'icons', f'perk {p["id"]}', required=False)})
 perk_ids = {p['id'] for p in perks}
-classes = [{'id': c['id'], 'n': c['name'], 'pk': c['perks'], 'ic': icon(c['icon'], 'ui', f'class {c["id"]}'),
+classes = [{'id': c['id'], 'n': c['name'], 'pk': c['perks'], 'ni': c['niche'], 'ic': icon(c['icon'], 'ui', f'class {c["id"]}'),
             'sic': icon(c['smallIcon'], 'icons', f'class {c["id"]} small')} for c in load('classes')]
 mercs = [{k: v for k, v in m.items() if k not in ('Id', 'ActorId', 'SkinIndex', 'HairType', 'HairColorHex',
                                                     'VoiceBank', 'ModifyStartCost', 'ModifyStep', 'ModifyLevelLimit')}
@@ -186,6 +186,11 @@ for c in classes:
     for p in c['pk']:
         if p not in perk_ids:
             errors.append(f'class {c["id"]}: perk {p} missing')
+for c in classes:  # IDX-17: niche lists only perks of that class
+    for part in ('groups', 'weapons'):
+        for k, ps in c['ni'][part].items():
+            if any(x not in c['pk'] for x in ps):
+                errors.append(f'class {c["id"]}: niche {part} {k} names a perk outside the class')
 for p in perks:
     if p['nx'] and p['nx'] not in perk_ids:
         errors.append(f'perk {p["id"]}: next {p["nx"]} missing')

@@ -14,7 +14,7 @@
   OFFLINE: once the page signals it, the whole precache list is fetched in the background, so the full app works
   offline after one online visit. BUILD is stamped by ../tools/app/stamp_cache.py (pre-commit + data build).
 */
-const BUILD = "169d9f74";
+const BUILD = "22e7eec7";
 const SHELL = `qm-shell-${BUILD}`;
 const ASSETS = "qm-assets";
 const KEEP = new Set([SHELL, ASSETS]);

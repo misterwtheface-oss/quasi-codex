@@ -27,7 +27,7 @@ Phone first; desktop widens the same layout.
 |---|---|---|
 | `items` | ~1,370 (skulls go to `pacts`) | id, name, desc, kind (from `tables`), icon, techLevel, price, weight, per-kind block: weapon{class, subClass, dmg[min,max,crit], range, falloff, firemodes[], ammoType, traits[]}, ammo{dmgType, critChance, damageMult, accuracyMult, scatterMult, rangeBonus, pellets, traits[]}, armour{resists{}, slot, durability}, aug{woundSlots[], class, nature}, implant{slotType, natures[], active, effects{}}, vest/backpack{size}, consumable/medicine effects |
 | `perks` | 373 | id, chain, grade, type (Passive / Trigger / Talent / Rank / ActiveImplant), name, desc, params[{name, value}], lines (tooltip), weaponClassLimit[], timing{cost, duration, cooldown}, next |
-| `classes` | 14 | id, name, perks[6] (basic ids), icon |
+| `classes` | 14 | id, name, perks[6] (basic ids), icon, niche `ni` {groups: {group: [perk ids]}, weapons: {weapon class: [perk ids]}} (IDX-17; groups from `perk_param_groups.json`) |
 | `mercs` | 17 | id, name, portrait, health, dodge, rangeAcc, meleeAcc, meleeDmg, resists{}, painBase, painRegen, satiety, woundSlots[], talent |
 | `pacts`, `curses` | 142, 45 | id, bramfatura, tier/level, name, desc, curseValue, recharge, params[] |
 | `units` | 265 | id, name, bodyTypes[], mods (health, dodge, accuracy, resist, AP), equipment pools, granted augs / implants, factions |
