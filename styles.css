@@ -158,7 +158,8 @@ main { padding: 8px; max-width: 1180px; margin: 0 auto; }
 .slot .sub { display: block; font-size: 13px; color: var(--q-muted); }
 
 /* ---- compare views (IDX-16, IDX-17) */
-.cmp td { vertical-align: middle; min-width: 44px; }
+.cmp td { vertical-align: middle; }
+.cmp td:first-child { font-size: 13px; }
 .cmp tbody tr, .niche tbody tr { cursor: pointer; height: 46px; }
 .cmp .th { background: none; border: 0; color: inherit; font: inherit; min-height: 44px; padding: 0 2px; cursor: pointer; text-align: right; }
 .niche td { text-align: center; color: var(--q-green); font-size: 12px; padding: 4px 2px; }

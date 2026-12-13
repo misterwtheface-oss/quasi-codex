@@ -9,7 +9,7 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
 - 2026-12-09: requirement list and D-001..D-005 approved (D-006); worked builds chosen by Claude (D-007); bug hunting
   out of scope (D-008).
 - 2026-12-09 build session: R1-1..R1-5 built and checked (docs/VERIFICATION.md); R1-7 live at https://misterwtheface-oss.github.io/quasi-codex/.
-- 2026-12-12: R1-8 compare views built (D-012); merc card bars + folded tables (D-013).
+- 2026-12-12: R1-8 compare views built (D-012); merc card bars + folded tables (D-013); bars and compare tables for every stat section (IDX-18, D-014).
 - Next: **R1-6** game checks with the user (three builds and expected values in docs/VERIFICATION.md § R1-6).
 
 ## Release 1: live baseline
