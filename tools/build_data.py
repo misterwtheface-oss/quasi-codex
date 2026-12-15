@@ -230,11 +230,22 @@ odd = [i for i in no_icon if not i.startswith('implicted_') and i not in KNOWN_N
 if odd:
     errors.append(f'items without icon beyond the known nulls: {odd}')
 
+dossiers = load('dossiers')  # IDX-19: authored analysis, refs checked in the extract; dangling ids here are errors
+cls_ids = {c['id'] for c in classes}
+for m in mercs:
+    d = dossiers['mercs'].get(m['id'])
+    if not d:
+        errors.append(f'merc {m["id"]}: no dossier')
+        continue
+    for c in d['classes'] + d['avoid']:
+        if c['id'] not in cls_ids:
+            errors.append(f'dossier {m["id"]}: class {c["id"]} missing')
+
 meta = load('meta')
 out = {'meta': meta, 'items': items, 'perks': perks, 'classes': classes, 'mercs': mercs, 'pacts': pacts,
        'curses': curses, 'units': units, 'bodytypes': bodytypes, 'woundslots': woundslots,
        'woundeffects': woundeffects, 'firemodes': firemodes, 'damagetypes': damagetypes, 'traits': traits,
-       'mechanics': mechanics, 'ticons': ticons, 'ui': ui, 'fonts': fonts}
+       'mechanics': mechanics, 'ticons': ticons, 'ui': ui, 'fonts': fonts, 'dossiers': dossiers}
 
 
 def walk(o):

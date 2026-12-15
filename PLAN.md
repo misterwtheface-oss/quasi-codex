@@ -10,6 +10,7 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
   out of scope (D-008).
 - 2026-12-09 build session: R1-1..R1-5 built and checked (docs/VERIFICATION.md); R1-7 live at https://misterwtheface-oss.github.io/quasi-codex/.
 - 2026-12-12: R1-8 compare views built (D-012); merc card bars + folded tables (D-013); bars and compare tables for every stat section (IDX-18, D-014).
+- 2026-12-14: R1-9 merc dossiers built (IDX-19, D-015).
 - Next: **R1-6** game checks with the user (three builds and expected values in docs/VERIFICATION.md § R1-6).
 
 ## Release 1: live baseline
@@ -22,6 +23,7 @@ IDs at the start and checks each "done when" at the end. Status: `todo` / `in pr
 | **R1-5 Planner** | PLN-1..6 | `calc.js` (SPEC § 4, every formula cites its note) + planner views, saved builds, share link | Worked attack matches by hand; share link round-trips | built |
 | **R1-6 Game checks** | PLN-4 verified | Three worked builds per D-007: Claude writes setup steps and expected values, the user reads the in-game screens; phone screenshots | All three match, recorded in `docs/VERIFICATION.md` | todo |
 | **R1-8 Compare views** | IDX-16, IDX-17 (D-012) | Stat-group tags with code read sites in `build_app_data.py`; class `ni` in `build_data.py`; merc table, class grid, card niche strip, shared `bar()` helper | 390 px shots clean, overflow check clean, merc card opens and Back closes it | built |
+| **R1-9 Merc dossiers** | IDX-19 (D-015) | Authored `merc_dossiers.json` in the extract with id checks; `dossiers` in `data.js`; card button, dossier layer, pairing button, deep link | 390 px screenshots of card, layer, deep link; pairing opens the planner with merc + class | built |
 | **R1-7 Repo + deploy** | OPS-1, OPS-4 | Create the public repo, Pages deploy on push | A push is live; tracked files are runtime only | verified |
 
 ## Release 2: fidelity and breadth (outline; detailed when release 1 is verified)

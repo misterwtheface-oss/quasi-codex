@@ -164,7 +164,7 @@
   let view = "";
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    let [v, id] = parts;
+    let [v, id, sub] = parts;
     if (v === "plan" && id) {                   // share link (PLN-6)
       try { build = normal(decode(id)); persist(); } catch (e) { toast("This share link could not be read"); }
       history.replaceState(null, "", "#/");
@@ -178,6 +178,7 @@
     if (id && KIND_OF_SECTION[view] && ENTITY[KIND_OF_SECTION[view]](id)) {
       history.replaceState(null, "", "#/" + view);
       openCard(KIND_OF_SECTION[view], id);
+      if (sub === "dossier" && view === "mercs") openDossier(id);
     }
   }
   addEventListener("hashchange", () => { if (!stack.length && location.hash !== routed) route(); });
@@ -566,7 +567,7 @@
     },
     merc(l) {
       const m = IDX.mercs[l.id];
-      return `<div class="card"><div class="head"><div class="t">${esc(m.name)}</div></div>` + statRows("mercs", m) +
+      return `<div class="card"><div class="head"><div class="t">${esc(m.name)}</div><button class="btn" data-dossier>Read dossier</button></div>` + statRows("mercs", m) +
         kv([["Talent", link("perk", m.TalentPerkId, (IDX.perks[m.TalentPerkId] || {}).n || m.TalentPerkId), "common_star"]]) +
         `<h3>Resists</h3>${resistRows(m.ResistSheet)}${useBtn("merc", "Use in planner")}</div>`;
     },
@@ -617,6 +618,7 @@
     const g = $("[data-grade]", el);
     if (g) g.addEventListener("change", () => { layer.cur = g.value; drawOv(true); });
     el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-dossier]")) { openDossier(layer.id); return; }
       const b = e.target.closest("[data-use]");
       if (!b) return;
       const [act, arg] = b.dataset.use.split(":");
@@ -634,11 +636,35 @@
         if (list.length >= e2.sockets) list.shift();    // no free socket: the first implant is swapped out (merc 4)
         build.implants[it.implant.slotType] = [...list, id];
       }
-      persist();
-      toast("Planner updated");
-      location.hash = "#/";
-      stack.length = 0; drawOv(); route();
+      toPlanner();
     });
+  }
+  function toPlanner() {
+    persist();
+    toast("Planner updated");
+    location.hash = "#/";
+    stack.length = 0; drawOv(); route();
+  }
+
+  /* ---------------------------------------------------------------- merc dossier (IDX-19): authored analysis */
+  function openDossier(id) {
+    const m = IDX.mercs[id], d = QM.dossiers.mercs[id];
+    if (!m || !d) return;
+    const pick = (c, use) => { const k = IDX.classes[c.id]; return `<div class="row">${img(k.ic, "ti")}${link("class", c.id, k.n)}${use ? `<button class="btn" data-pair="${esc(c.id)}">Use in planner</button>` : ""}</div><p class="muted">${esc(c.why)}</p>`; };
+    openOv({
+      title: esc(m.name) + " · dossier",
+      render: () => `<div class="card dossier"><div class="head"><div><div class="t">${esc(d.role)}</div><div class="muted">Talent: ${link("perk", m.TalentPerkId, (IDX.perks[m.TalentPerkId] || {}).n || m.TalentPerkId)}</div></div></div>` +
+        `<p>${esc(d.why)}</p><h3>Best classes</h3>${d.classes.map((c) => pick(c, true)).join("")}` +
+        (d.avoid.length ? `<h3>Avoid</h3>${d.avoid.map((c) => pick(c, false)).join("")}` : "") +
+        (d.watch ? `<h3>Watch</h3><p>${esc(d.watch)}</p>` : "") +
+        `<h3>Loadout</h3><p>${esc(d.loadout)}</p><p class="muted">${esc(QM.dossiers.note)}</p></div>`,
+      bind: (el) => el.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-pair]");
+        if (!b) return;
+        build.merc = id; build.cls = b.dataset.pair;
+        toPlanner();
+      }),
+    }, `#/mercs/${encodeURIComponent(id)}/dossier`);
   }
   function equipWeapon(slot, id) {
     const it = IDX.items[id];

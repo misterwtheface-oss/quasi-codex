@@ -132,6 +132,9 @@ main { padding: 8px; max-width: 1180px; margin: 0 auto; }
 .ovb { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 2px; }
 .card .head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .card .head .t { font-size: 17px; font-weight: 700; }
+.card .head > .btn { margin-left: auto; }
+.dossier .row + p { margin: 0 0 6px; }
+.dossier .row > .btn { margin-left: auto; }
 .card h3 { font-size: 15px; color: var(--q-green); margin: 12px 0 4px; }
 .card p { margin: 6px 0; }
 .chips a, .card .refs a { display: inline-block; margin: 0 8px 4px 0; }

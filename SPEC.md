@@ -29,6 +29,7 @@ Phone first; desktop widens the same layout.
 | `perks` | 373 | id, chain, grade, type (Passive / Trigger / Talent / Rank / ActiveImplant), name, desc, params[{name, value}], lines (tooltip), weaponClassLimit[], timing{cost, duration, cooldown}, next |
 | `classes` | 14 | id, name, perks[6] (basic ids), icon, niche `ni` {groups: {group: [perk ids]}, weapons: {weapon class: [perk ids]}} (IDX-17; groups from `perk_param_groups.json`) |
 | `mercs` | 17 | id, name, portrait, health, dodge, rangeAcc, meleeAcc, meleeDmg, resists{}, painBase, painRegen, satiety, woundSlots[], talent |
+| `dossiers` | 17 | {note, mercs: {merc id: {role, why, classes[{id, why}], avoid[{id, why}], watch?, loadout}}}: authored analysis (IDX-19), from `_quasi_extract/authored/merc_dossiers.json` |
 | `pacts`, `curses` | 142, 45 | id, bramfatura, tier/level, name, desc, curseValue, recharge, params[] |
 | `units` | 265 | id, name, bodyTypes[], mods (health, dodge, accuracy, resist, AP), equipment pools, granted augs / implants, factions |
 | `bodyTypes` | 76 | id, class, health, dodge, accuracy, resists{}, immunities[], woundSlots[] |
