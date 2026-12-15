@@ -241,11 +241,28 @@ for m in mercs:
         if c['id'] not in cls_ids:
             errors.append(f'dossier {m["id"]}: class {c["id"]} missing')
 
+fx = load('factions')  # IDX-20: faction cards; reward/unlock ids link to item cards when the codex ships that item
+item_ids = {i['id'] for i in items}
+unlinked = set()
+for f in fx['factions']:
+    f['ic'] = icon(f.pop('icon'), 'ui', f'faction {f["id"]}')
+    f['sic'] = icon(f.pop('smallIcon'), 'icons', f'faction {f["id"]} small')
+    for pool in f['rewards'].values():
+        for tier in pool:
+            for r in tier['items']:
+                refs = r.get('unlocks', []) if r.get('unlockType', 'ProductionItem') == 'ProductionItem' else []
+                unlinked |= {x['id'] for x in [r] + refs if 'unlocks' not in x and x['id'] not in item_ids}
+print(f'faction reward items with no codex card (shown as plain names): {len(unlinked)}')
+fdoss = load('faction_dossiers')
+for f in fx['factions']:
+    if f['id'] not in fdoss['factions']:
+        errors.append(f'faction {f["id"]}: no dossier')
+
 meta = load('meta')
 out = {'meta': meta, 'items': items, 'perks': perks, 'classes': classes, 'mercs': mercs, 'pacts': pacts,
        'curses': curses, 'units': units, 'bodytypes': bodytypes, 'woundslots': woundslots,
        'woundeffects': woundeffects, 'firemodes': firemodes, 'damagetypes': damagetypes, 'traits': traits,
-       'mechanics': mechanics, 'ticons': ticons, 'ui': ui, 'fonts': fonts, 'dossiers': dossiers}
+       'mechanics': mechanics, 'ticons': ticons, 'ui': ui, 'fonts': fonts, 'dossiers': dossiers, 'factions': fx, 'fdossiers': fdoss}
 
 
 def walk(o):

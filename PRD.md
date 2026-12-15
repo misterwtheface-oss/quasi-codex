@@ -15,6 +15,7 @@ intent: `PRODUCT.md`, `DESIGN.md`. Working rules: `CLAUDE.md`.
   `docs/VERIFICATION.md`. DQ-3 and DQ-5 answered (D-011); D-009, D-010 added.
 - 2026-12-12: compare views built at the user's request (D-012): all-mercs table (IDX-16), class niche strip and grid (IDX-17). Then (D-013) merc card stat bars, compare tables folded by default. Then (D-014) the same for weapons, ammo, armour, medicine, consumables, grenades, enemies (IDX-18).
 - 2026-12-14: merc dossiers built at the user's request (IDX-19, D-015).
+- 2026-12-14: Factions section with a card and a dossier per faction built at the user's request (IDX-20, D-016).
 - Next: R1-6 in-game checks with the user (PLN-4 verified).
 
 ## 1. Purpose
@@ -111,6 +112,7 @@ each detail card shows the icon and the real numbers; a deep link `#/<section>/<
 | IDX-17 | P1 | Class niche: weapon types and stat groups of each class's perks (D-012). | Class card shows the weapon types its perks are tied to and its perks counted per stat group (bar = share of the largest count among the 14); Classes section has a classes x weapon type / perk focus grid; every group tag cites its code read site in `perk_param_groups.json`, and `build_app_data.py` fails on an untagged or unread class perk parameter. | built |
 | IDX-18 | P1 | Stat bars and compare tables for weapons, ammo, armour, medicine, consumables, grenades, enemies (D-014). | Each card shows a bar on every compared stat that differs among its peers, with the peer group named; each of these sections has a folded "Compare …" table (closed by default) with stat sets, a peer filter, sort by column and bars against the rows shown; no sideways scroll at 390 px; one shared implementation for all sections and mercs. | built |
 | IDX-19 | P1 | Merc dossiers: each merc's role, how its stats and talent support it, best and worst classes, loadout (D-015). | Every merc card has a "Read dossier" button opening a layer (Back returns to the card; deep link `#/mercs/<id>/dossier`); best classes each have "Use in planner" (sets merc + class); the layer says the picks are analysis, not play-tested; the extract build fails on a merc without a dossier or an unknown class id. | built |
+| IDX-20 | P1 | Factions: a card per enabled faction (alliance, starting reputation, mission rate, who it never fights, rewards by tech level, corporate chip unlocks, starting stations, lore) and a dossier (role, as a patron, as a target, story) (D-016). | Factions section lists all 15 enabled factions; each card shows the numbers above from the game tables, reward items link to their item cards (items the codex does not index show as plain names), the reward-tier-by-reputation table sits folded; a "Read dossier" button opens a layer (Back returns to the card; deep link `#/factions/<id>/dossier`) that says the picks are analysis, not play-tested; the extract build fails on a faction without a dossier, an unknown reward item or a missing icon. | built |
 | IDX-15 | P3 | Room and station maps from the decoded RoomBinaries. | A station's map draws from its decoded rooms with no missing tile. |
 
 ### MEC — Mechanics appendix

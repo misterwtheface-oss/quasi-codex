@@ -137,6 +137,9 @@ main { padding: 8px; max-width: 1180px; margin: 0 auto; }
 .dossier .row > .btn { margin-left: auto; }
 .card h3 { font-size: 15px; color: var(--q-green); margin: 12px 0 4px; }
 .card p { margin: 6px 0; }
+.card .pre { white-space: pre-line; }
+.kv.tiers td:first-child { white-space: nowrap; }
+.kv.tiers td:last-child { text-align: left; }
 .chips a, .card .refs a { display: inline-block; margin: 0 8px 4px 0; }
 .kv { width: 100%; border-collapse: collapse; }
 .kv td { padding: 3px 4px; }

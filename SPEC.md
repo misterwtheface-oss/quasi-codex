@@ -30,6 +30,8 @@ Phone first; desktop widens the same layout.
 | `classes` | 14 | id, name, perks[6] (basic ids), icon, niche `ni` {groups: {group: [perk ids]}, weapons: {weapon class: [perk ids]}} (IDX-17; groups from `perk_param_groups.json`) |
 | `mercs` | 17 | id, name, portrait, health, dodge, rangeAcc, meleeAcc, meleeDmg, resists{}, painBase, painRegen, satiety, woundSlots[], talent |
 | `dossiers` | 17 | {note, mercs: {merc id: {role, why, classes[{id, why}], avoid[{id, why}], watch?, loadout}}}: authored analysis (IDX-19), from `_quasi_extract/authored/merc_dossiers.json` |
+| `factions` | 15 | {rules {repTiers, powerToRep, repSwingCap, min/maxRep, wipeBelow, tradeMin, visitMin, difficultyRep}, factions[{id, name, short, lore, alliance, allianceName, strife, friends[], tradeWith[], startRep, startPower, startTech, missionChance, canBeCaptured, canBeTraded, generalFallback, storySteps, stations[{id, name, world, type, uncapturable}], rewards{equipment, chips, consumables: [{tl, items[{id, name, kind?, unlockType?, unlocks?}]}]}, ic, sic}]} (IDX-20) |
+| `fdossiers` | 15 | {note, factions: {faction id: {role, why, patron, target, story?}}}: authored analysis (IDX-20), from `_quasi_extract/authored/faction_dossiers.json` |
 | `pacts`, `curses` | 142, 45 | id, bramfatura, tier/level, name, desc, curseValue, recharge, params[] |
 | `units` | 265 | id, name, bodyTypes[], mods (health, dodge, accuracy, resist, AP), equipment pools, granted augs / implants, factions |
 | `bodyTypes` | 76 | id, class, health, dodge, accuracy, resists{}, immunities[], woundSlots[] |

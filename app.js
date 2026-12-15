@@ -117,18 +117,25 @@
     ["augs", "Augmentations", "aug"], ["implants", "Implants", "implant"], ["medicine", "Medicine", "medicine"],
     ["consumables", "Consumables", "consumable"], ["grenades", "Grenades", "grenade"], ["devices", "Devices", "device"]];
   const SECTIONS = [["", "Planner"], ...ITEM_SECTIONS.map(([k, n]) => [k, n]), ["perks", "Perks"], ["classes", "Classes"],
-    ["mercs", "Mercenaries"], ["pacts", "Pacts"], ["curses", "Curses"], ["enemies", "Enemies"], ["bodyparts", "Body parts"],
+    ["mercs", "Mercenaries"], ["factions", "Factions"], ["pacts", "Pacts"], ["curses", "Curses"], ["enemies", "Enemies"], ["bodyparts", "Body parts"],
     ["woundeffects", "Wound effects"], ["about", "About"]];
   const KIND_OF_SECTION = Object.fromEntries(ITEM_SECTIONS.map(([k]) => [k, "item"]));
-  Object.assign(KIND_OF_SECTION, { perks: "perk", classes: "class", mercs: "merc", pacts: "pact", curses: "curse",
+  Object.assign(KIND_OF_SECTION, { perks: "perk", classes: "class", mercs: "merc", factions: "faction", pacts: "pact", curses: "curse",
     enemies: "unit", bodyparts: "slot", woundeffects: "effect" });
   const ITEM_KIND_SECTION = Object.fromEntries(ITEM_SECTIONS.map(([k, , kind]) => [kind, k]));
   const sectionOf = (kind, id) => kind === "item" ? ITEM_KIND_SECTION[(IDX.items[id] || {}).k] :
     Object.keys(KIND_OF_SECTION).find((s) => KIND_OF_SECTION[s] === kind);
+  const FACTION = Object.fromEntries(QM.factions.factions.map((f) => [f.id, f]));
+  // corporate chip -> the faction whose only tech 10 chip it is (pirates' pool mixes seven of them)
+  const CHIP_OWNER = {};
+  for (const f of QM.factions.factions) {
+    const top = f.rewards.chips.filter((t) => t.tl === 10).flatMap((t) => t.items);
+    if (top.length === 1) CHIP_OWNER[top[0].id] = f.id;
+  }
   const ENTITY = {
     item: (id) => IDX.items[id], perk: (id) => IDX.perks[id], class: (id) => IDX.classes[id], merc: (id) => IDX.mercs[id],
     pact: (id) => IDX.pacts[id], curse: (id) => QM.curses.find((c) => c.id === id), unit: (id) => IDX.units[id],
-    slot: (id) => IDX.woundslots[id], effect: (id) => IDX.woundeffects[id],
+    slot: (id) => IDX.woundslots[id], effect: (id) => IDX.woundeffects[id], faction: (id) => FACTION[id],
   };
   const link = (kind, id, text) => `<a href="#/${sectionOf(kind, id) || ""}/${encodeURIComponent(id)}" data-open="${kind}:${esc(id)}">${esc(text)}</a>`;
   const perkName = (p) => p ? `${p.n || p.id}${p.g ? ` (${GRADES[["basic", "advanced", "master", "legend"].indexOf(p.g)] || p.g})` : ""}` : "—";
@@ -140,6 +147,7 @@
     if (kind === "perk") return QM.perks.map((p) => ({ id: p.id, n: perkName(p), ic: p.ic, sub: p.tt }));
     if (kind === "class") return QM.classes.map((c) => ({ id: c.id, n: c.n, ic: c.sic, sub: c.pk.map((p) => IDX.perks[p].n).join(", ") }));
     if (kind === "merc") return QM.mercs.map((m) => ({ id: m.id, n: m.name, sub: `${m.Health} HP · dodge ${pct(m.Dodge, 0)} · ranged ${pct(m.RangeAccuracy, 0)}` }));
+    if (kind === "faction") return QM.factions.factions.map((f) => ({ id: f.id, n: f.name, ic: f.sic, sub: `${f.allianceName} · start rep ${sgn(f.startRep, (v) => num(v, 0))} · ${f.stations.length} stations` }));
     if (kind === "pact") return QM.pacts.map((p) => ({ id: p.id, n: p.n || p.id, ic: p.ic, sub: p.cap }));
     if (kind === "curse") return QM.curses.map((c) => ({ id: c.id, n: c.n || c.id, sub: `${c.bf} · level ${c.lvl}` }));
     if (kind === "unit") return QM.units.map((u) => ({ id: u.id, n: u.n || u.id, ic: u.ic, sub: u.BodyTypes.join(", ") }));
@@ -179,6 +187,7 @@
       history.replaceState(null, "", "#/" + view);
       openCard(KIND_OF_SECTION[view], id);
       if (sub === "dossier" && view === "mercs") openDossier(id);
+      if (sub === "dossier" && view === "factions") openFactionDossier(id);
     }
   }
   addEventListener("hashchange", () => { if (!stack.length && location.hash !== routed) route(); });
@@ -231,6 +240,7 @@
   const multS = (v) => (v == null ? "—" : "×" + num(v));
   const camel = (k) => k.replace(/([a-z])([A-Z])/g, "$1 $2");
   const RES_SHORT = { pierce: "Pierce", lacer: "Lacer", beam: "Rad." };
+  const ARMOR_PART = { helmets: "helmet", armors: "body", leggings: "legs", boots: "boots", vests: "vest" };
   const ARMOR_SLOT = { helmets: "Helmets", armors: "Body armour", leggings: "Leggings", boots: "Boots", vests: "Vests" };
   const recFields = (rec, defs) => defs.map(([k, n, set]) => F(k, n, (i) => rec(i)[k] || undefined, { set }));
   const itemsOf = (kind) => () => QM.items.filter((i) => i.k === kind && !i.h);
@@ -449,7 +459,7 @@
   function openCard(kind, id) {
     const e = ENTITY[kind] && ENTITY[kind](id);
     if (!e) return;
-    const layer = { title: esc(kind === "merc" ? e.name : kind === "slot" ? e.name || e.Id : kind === "effect" ? e.l : kind === "perk" ? e.n : nm(e)), kind, id };
+    const layer = { title: esc(kind === "merc" || kind === "faction" ? e.name : kind === "slot" ? e.name || e.Id : kind === "effect" ? e.l : kind === "perk" ? e.n : nm(e)), kind, id };
     layer.render = () => CARD[kind](layer);
     layer.bind = (el) => bindCard(layer, el);
     openOv(layer, `#/${sectionOf(kind, id) || ""}/${encodeURIComponent(id)}`);
@@ -565,6 +575,27 @@
       const c = IDX.classes[l.id];
       return `<div class="card"><div class="head">${img(c.ic, "emb")}<div class="t">${esc(c.n)}</div></div>${nicheStrip(c)}<h3>Perks</h3>${c.pk.map((p) => `<div class="row">${img(IDX.perks[p].ic, "ti")}${link("perk", p, IDX.perks[p].n)}</div>`).join("")}${useBtn("class", "Use in planner")}</div>`;
     },
+    faction(l) {
+      const f = FACTION[l.id], R = QM.factions.rules;
+      const part = (x) => { const it = IDX.items[x.id]; const t = it && it.k === "armor" && Object.keys(it.r).find((k) => ARMOR_SLOT[k]); return t ? ` (${ARMOR_PART[t]})` : ""; };
+      const ref = (x) => (IDX.items[x.id] ? link("item", x.id, x.name + part(x)) : esc(x.name));
+      const tiers = (pool, show) => pool.length ? `<table class="kv tiers">${pool.map((t) => `<tr><td>Tech ${t.tl}</td><td>${t.items.map(show).join(", ")}</td></tr>`).join("")}</table>` : `<p class="muted">None</p>`;
+      const corp = f.rewards.chips.flatMap((t) => t.items).filter((c) => c.kind === "Corporate Item Chip");
+      const tierCap = R.repTiers.map(([from, tl], i) => `<tr><td>${i + 1 < R.repTiers.length ? `${num(from, 0)} to ${num(R.repTiers[i + 1][0] - 1, 0)}` : num(from, 0)}</td><td>Tech ${tl}</td></tr>`).join("");
+      return `<div class="card"><div class="head">${img(f.ic, "ico")}<div class="t">${esc(f.name)}</div><button class="btn" data-dossier>Read dossier</button></div>` +
+        `<p class="pre muted">${esc(f.short)}</p>` +
+        kv([["Alliance", esc(f.allianceName)], ["Starting reputation", sgn(f.startRep, (v) => num(v, 0))],
+          ["New missions per hour", pct(f.missionChance, 0)], ["Starting power", num(f.startPower, 0)], ["Starting tech level", num(f.startTech, 0)],
+          ["Never fights", f.friends.length ? f.friends.map((x) => link("faction", x, FACTION[x].name)).join(", ") : "—"],
+          ["Stations can be captured", f.canBeCaptured ? "Yes" : "No"], ["Storyline steps", f.storySteps || "—"]]) +
+        `<details class="fold"><summary>Reward tier by your reputation</summary><table class="kv"><tr><td>Reputation</td><td>Best reward</td></tr>${tierCap}</table><p class="muted">The tier used is the lower of this and the faction's own tech level.</p></details>` +
+        `<h3>Gear rewards</h3>${tiers(f.rewards.equipment, ref)}` +
+        `<h3>Chip rewards</h3>${tiers(f.rewards.chips, (c) => (CHIP_OWNER[c.id] && CHIP_OWNER[c.id] !== f.id ? link("faction", CHIP_OWNER[c.id], c.name) : esc(c.name)))}` +
+        corp.filter((c) => CHIP_OWNER[c.id] === f.id).map((c) => `<h3>${esc(c.name)} unlocks</h3><p>${c.unlocks.map(ref).join(", ")}</p>`).join("") +
+        `<h3>Consumable rewards</h3>${tiers(f.rewards.consumables, ref)}` +
+        `<h3>Stations at the start</h3>${f.stations.map((s) => `<div class="row"><span>${esc(s.name)}</span><span class="v muted">${esc(s.world)} · ${esc(camel(s.type))}</span></div>`).join("")}` +
+        `<h3>About</h3><p class="pre">${esc(f.lore)}</p></div>`;
+    },
     merc(l) {
       const m = IDX.mercs[l.id];
       return `<div class="card"><div class="head"><div class="t">${esc(m.name)}</div><button class="btn" data-dossier>Read dossier</button></div>` + statRows("mercs", m) +
@@ -618,7 +649,7 @@
     const g = $("[data-grade]", el);
     if (g) g.addEventListener("change", () => { layer.cur = g.value; drawOv(true); });
     el.addEventListener("click", (e) => {
-      if (e.target.closest("[data-dossier]")) { openDossier(layer.id); return; }
+      if (e.target.closest("[data-dossier]")) { (layer.kind === "faction" ? openFactionDossier : openDossier)(layer.id); return; }
       const b = e.target.closest("[data-use]");
       if (!b) return;
       const [act, arg] = b.dataset.use.split(":");
@@ -665,6 +696,18 @@
         toPlanner();
       }),
     }, `#/mercs/${encodeURIComponent(id)}/dossier`);
+  }
+  /* ---------------------------------------------------------------- faction dossier (IDX-20): authored analysis */
+  function openFactionDossier(id) {
+    const f = FACTION[id], d = QM.fdossiers.factions[id];
+    if (!f || !d) return;
+    openOv({
+      title: esc(f.name) + " · dossier",
+      render: () => `<div class="card dossier"><div class="head">${img(f.sic, "ti")}<div class="t">${esc(d.role)}</div></div>` +
+        `<p>${esc(d.why)}</p><h3>As a patron</h3><p>${esc(d.patron)}</p><h3>As a target</h3><p>${esc(d.target)}</p>` +
+        (d.story ? `<h3>Story</h3><p>${esc(d.story)}</p>` : "") +
+        `<p class="muted">${esc(QM.fdossiers.note)}</p></div>`,
+    }, `#/factions/${encodeURIComponent(id)}/dossier`);
   }
   function equipWeapon(slot, id) {
     const it = IDX.items[id];
